@@ -4,6 +4,10 @@ App **companion** do jogo de tabuleiro Brasas. Cada jogador usa o app no própri
 aparelho para acompanhar a vida e o dano do seu herói, consultar a habilidade da
 classe e sortear as provações (armadilhas) durante a partida.
 
+Trabalho feito na disciplina de Arquitetura da informação na Universidade Federal do Ceará, Campus Quixadá.
+
+Equipe do trabalho: Cíntia Alves, Lucas de Castro, Lara Abreu, Luiza Delfino, Maria Tatiane, Mikaelly Vitória, José carlos e Yuri Gurgel.
+
 **Jogar agora:** https://lcvb1997.github.io/brasas-app/
 
 ## O que o app faz
