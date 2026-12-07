@@ -3,11 +3,10 @@ import 'package:flutter/material.dart';
 import '../estado_jogo.dart';
 import '../widgets/comuns.dart';
 import 'armadilhas.dart';
-import 'editar_vida_dano.dart';
 import 'estado.dart';
 import 'selecao_heroi.dart';
 
-enum _Acao { editar, trocarHeroi, sair }
+enum _Acao { trocarHeroi, sair }
 
 /// Casca do jogo: título, menu (⋮) e navegação inferior com rótulos.
 /// Estado e Armadilhas ficam vivos em abas, então nada se perde ao alternar.
@@ -25,9 +24,6 @@ class _TelaPrincipalState extends State<TelaPrincipal> {
 
   Future<void> _executar(_Acao acao) async {
     switch (acao) {
-      case _Acao.editar:
-        Navigator.of(context)
-            .push(MaterialPageRoute(builder: (_) => const TelaEditarVidaDano()));
       case _Acao.trocarHeroi:
         final ok = await confirmar(
           context,
@@ -89,14 +85,6 @@ class _TelaPrincipalState extends State<TelaPrincipal> {
             color: Cores.superficie,
             onSelected: _executar,
             itemBuilder: (_) => const [
-              PopupMenuItem(
-                value: _Acao.editar,
-                child: ListTile(
-                  leading: Icon(Icons.edit_outlined),
-                  title: Text('Editar vida e dano'),
-                  contentPadding: EdgeInsets.zero,
-                ),
-              ),
               PopupMenuItem(
                 value: _Acao.trocarHeroi,
                 child: ListTile(

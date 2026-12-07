@@ -203,6 +203,42 @@ class EstadoJogo extends ChangeNotifier {
     }
   }
 
+  /// Ajuste direto de vida pelos botões − / + (muda na hora, com som).
+  /// - Perder: dano + grunhido do herói; ao chegar a 0, morte e fim de jogo.
+  /// - Ganhar: gulp.
+  void ajustarVida(int delta) {
+    final nova = (vida + delta).clamp(0, 999);
+    if (nova == vida) return;
+    final minha = ++_animacaoVida; // cancela qualquer queda em andamento
+    final perdeu = nova < vida;
+    vida = nova;
+    notifyListeners();
+    if (!perdeu) {
+      Som.i.gulp();
+      return;
+    }
+    Som.i.dano();
+    final quem = heroi;
+    if (quem != null) Som.i.grunhido(quem.chave);
+    if (vida == 0) _morrer(minha);
+  }
+
+  Future<void> _morrer(int token) async {
+    await Future<void>.delayed(const Duration(milliseconds: 350));
+    if (token != _animacaoVida) return;
+    Som.i.morte();
+    await Future<void>.delayed(const Duration(milliseconds: 1200));
+    if (token == _animacaoVida) aoMorrer?.call();
+  }
+
+  /// Ajuste direto do dano pelos botões − / +.
+  void ajustarDano(int delta) {
+    final novo = (dano + delta).clamp(0, 99);
+    if (novo == dano) return;
+    dano = novo;
+    notifyListeners();
+  }
+
   /// Trocar herói: perde o progresso e o herói antigo volta a ficar livre.
   void trocarHeroi() {
     introEstadoVista = false;

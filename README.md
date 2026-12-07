@@ -35,15 +35,16 @@ Equipe do trabalho: Cíntia Alves, Lucas de Castro, Lara Abreu, Luiza Delfino, M
   contando de 0 até o valor, e em seguida a habilidade especial e a regra das casas
   especiais aparecendo letra por letra. Essa animação só roda uma vez por herói (não
   repete ao voltar de uma armadilha).
-- **Vida e dano:** editáveis a qualquer momento pelo menu ⋮ → *Editar vida e dano*.
-  Ao perder vida, a tela mostra a queda de 1 em 1; ao ganhar, a vida sobe de uma vez.
+- **Vida e dano:** botões − e + embaixo de cada cartão na aba Estado, que mudam o valor
+  na hora. Perder vida toca `dano` e o grunhido do herói; ganhar toca `gulp`; chegar a 0
+  leva ao game over.
 - **Game over:** quando a vida chega a 0, a tela some para uma tela preta com cinzas
   caindo e “VOCÊ MORREU” em vermelho. O botão *Voltar* aparece após 3 s, libera o
   herói e leva ao início.
 - **Armadilhas:** uma roleta sorteia a provação (*Desvendar as escrituras* ou
   *Encontre a saída*). Cada tentativa errada nos minijogos custa 1 ponto de vida, que o
   app desconta sozinho.
-- **Menu ⋮:** editar vida e dano, trocar de herói e sair do jogo (com confirmação).
+- **Menu ⋮:** trocar de herói e sair do jogo (com confirmação).
   Trocar de herói e sair liberam o herói anterior.
 - **Partida salva:** herói, vida e dano ficam guardados no navegador/aparelho, então a
   partida continua ao recarregar a página ou voltar de outro app. Só é apagada ao sair
@@ -58,8 +59,8 @@ Efeitos em `assets/sounds/`, todos com fade in/out:
 | Tocar em *Entrar* | `plim` e, logo depois, `chama` |
 | Passar de herói no carrossel | `wush` |
 | Selecionar herói | som da classe em `assets/sounds/selection/` |
-| Perder vida | `dano`, depois um grunhido do herói a cada ponto perdido (um interrompe o outro) |
-| Ganhar vida | `gulp` |
+| Perder vida (botão −, ou erro em minijogo) | `dano` e um grunhido do herói por ponto perdido (um interrompe o outro) |
+| Ganhar vida (botão +) | `gulp` |
 | Vida chegando a 0 | `morte`, seguida da tela de game over |
 
 > Navegadores só liberam som depois de um toque do usuário; o primeiro som sai ao tocar
@@ -134,7 +135,6 @@ lib/
     selecao_heroi.dart      carrossel de heróis
     selecionando_heroi.dart carregamento (logo se completando)
     game_over.dart          tela "Você morreu"
-    editar_vida_dano.dart   edição de vida e dano pelo menu
     principal.dart          casca do jogo: abas Estado e Armadilhas, menu ⋮, voltar
     estado.dart             aba Estado
     armadilhas.dart         aba Armadilhas (roleta)

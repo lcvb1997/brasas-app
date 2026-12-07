@@ -104,14 +104,16 @@ class _PaginaEstadoState extends State<PaginaEstado> with TickerProviderStateMix
                           icone: Icons.favorite,
                           rotulo: 'Vida',
                           valor: _contar(jogo.vida),
-                          lido: jogo.vida)),
+                          lido: jogo.vida,
+                          aoMudar: _contagem.isCompleted ? jogo.ajustarVida : null)),
                   const SizedBox(width: 16),
                   Expanded(
                       child: _Valor(
                           icone: Icons.colorize,
                           rotulo: 'Dano',
                           valor: _contar(jogo.dano),
-                          lido: jogo.dano)),
+                          lido: jogo.dano,
+                          aoMudar: _contagem.isCompleted ? jogo.ajustarDano : null)),
                 ],
               ),
               if (jogo.vida == 0 && _contagem.isCompleted) ...[
@@ -131,7 +133,7 @@ class _PaginaEstadoState extends State<PaginaEstado> with TickerProviderStateMix
               ],
               const SizedBox(height: 28),
               const Text(
-                'Para corrigir a vida ou o dano, toque em ⋮ e escolha “Editar vida e dano”.',
+                'Use − e + para corrigir a vida ou o dano.',
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 13, color: Cores.verde),
               ),
@@ -149,16 +151,18 @@ class _Valor extends StatelessWidget {
     required this.rotulo,
     required this.valor,
     required this.lido,
+    required this.aoMudar,
   });
 
   final IconData icone;
   final String rotulo;
   final int valor; // mostrado (muda durante a contagem)
   final int lido; // valor real, para leitores de tela
+  final void Function(int delta)? aoMudar; // null = botões desativados
 
   @override
   Widget build(BuildContext context) {
-    return Semantics(
+    final cartao = Semantics(
       label: '$rotulo: $lido',
       excludeSemantics: true,
       child: Container(
@@ -182,6 +186,30 @@ class _Valor extends StatelessWidget {
           ],
         ),
       ),
+    );
+    return Column(
+      children: [
+        cartao,
+        const SizedBox(height: 10),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            IconButton.outlined(
+              tooltip: 'Diminuir ${rotulo.toLowerCase()}',
+              onPressed: aoMudar == null ? null : () => aoMudar!(-1),
+              icon: const Icon(Icons.remove),
+              iconSize: 28,
+            ),
+            const SizedBox(width: 16),
+            IconButton.outlined(
+              tooltip: 'Aumentar ${rotulo.toLowerCase()}',
+              onPressed: aoMudar == null ? null : () => aoMudar!(1),
+              icon: const Icon(Icons.add),
+              iconSize: 28,
+            ),
+          ],
+        ),
+      ],
     );
   }
 }
