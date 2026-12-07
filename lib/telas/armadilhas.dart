@@ -78,7 +78,7 @@ class _PaginaArmadilhasState extends State<PaginaArmadilhas>
           const Text(
             'Gire a roleta para sortear a próxima provação.',
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 14, color: Colors.black87),
+            style: TextStyle(fontSize: 14, color: Cores.claro),
           ),
           const SizedBox(height: 18),
           AspectRatio(
@@ -134,8 +134,8 @@ class _RoletaPainter extends CustomPainter {
     final traco = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.6
-      ..color = Colors.black87;
-    canvas.drawCircle(c, r, Paint()..color = Colors.white);
+      ..color = Cores.claro;
+    canvas.drawCircle(c, r, Paint()..color = Cores.superficie);
     canvas.drawCircle(c, r, traco);
     canvas.drawLine(c.translate(0, -r), c.translate(0, r), traco);
   }
@@ -161,15 +161,15 @@ class _PonteiroPainter extends CustomPainter {
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1.2
-          ..color = Colors.black87);
-    canvas.drawCircle(c, r * 0.1, Paint()..color = Colors.white);
+          ..color = Cores.claro);
+    canvas.drawCircle(c, r * 0.1, Paint()..color = Cores.claro);
     canvas.drawCircle(
         c,
         r * 0.1,
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1.5
-          ..color = Colors.black87);
+          ..color = Cores.claro);
   }
 
   @override

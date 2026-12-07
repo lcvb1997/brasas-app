@@ -78,13 +78,15 @@ class _TelaPrincipalState extends State<TelaPrincipal> {
     return Scaffold(
       appBar: AppBar(
         centerTitle: true,
-        title: Text(_aba == 0 ? 'Estado' : 'Armadilhas',
-            style: const TextStyle(fontWeight: FontWeight.w800)),
+        title: _aba == 0
+            ? Image.asset('assets/images/logo.png', height: 48)
+            : const Text('Armadilhas',
+                style: TextStyle(fontWeight: FontWeight.w800)),
         actions: [
           PopupMenuButton<_Acao>(
             tooltip: 'Mais opções',
             icon: const Icon(Icons.more_vert),
-            color: Colors.white,
+            color: Cores.superficie,
             onSelected: _executar,
             itemBuilder: (_) => const [
               PopupMenuItem(
@@ -107,8 +109,8 @@ class _TelaPrincipalState extends State<TelaPrincipal> {
               PopupMenuItem(
                 value: _Acao.sair,
                 child: ListTile(
-                  leading: Icon(Icons.logout, color: Cores.vermelho),
-                  title: Text('Sair do jogo', style: TextStyle(color: Cores.vermelho)),
+                  leading: Icon(Icons.logout, color: Cores.laranja),
+                  title: Text('Sair do jogo', style: TextStyle(color: Cores.laranja)),
                   contentPadding: EdgeInsets.zero,
                 ),
               ),
@@ -161,7 +163,8 @@ Future<bool> confirmar(
         ),
         FilledButton(
           style: FilledButton.styleFrom(
-              backgroundColor: destrutivo ? Cores.vermelho : Cores.cinza),
+              backgroundColor: destrutivo ? Cores.vermelho : Cores.cinza,
+              foregroundColor: Colors.white),
           onPressed: () => Navigator.of(ctx).pop(true),
           child: Text(rotuloConfirmar),
         ),

@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../audio.dart';
 import '../estado_jogo.dart';
 import '../widgets/comuns.dart';
-import 'editar_vida_dano.dart';
+import '../widgets/transicoes.dart';
+import 'selecionando_heroi.dart';
 import '../widgets/cartao_habilidade.dart';
 
 class TelaSelecaoHeroi extends StatefulWidget {
@@ -15,7 +17,7 @@ class TelaSelecaoHeroi extends StatefulWidget {
 class _TelaSelecaoHeroiState extends State<TelaSelecaoHeroi> {
   final _jogo = EstadoJogo.i;
   late final PageController _pagina;
-  int _atual = 1;
+  int _atual = 0; // começa no primeiro herói (Capitão Ambrósio)
 
   @override
   void initState() {
@@ -36,9 +38,11 @@ class _TelaSelecaoHeroiState extends State<TelaSelecaoHeroi> {
   }
 
   void _selecionar() {
+    // Tela de feedback; o herói é reservado quando ela termina.
+    final heroi = _jogo.herois[_atual];
+    Som.i.selecao(heroi.chave); // risada/brado do personagem escolhido
     Navigator.of(context).push(
-      MaterialPageRoute(
-          builder: (_) => TelaEditarVidaDano(heroi: _jogo.herois[_atual])),
+      rotaFadeEscuro((_) => TelaSelecionandoHeroi(heroi: heroi)),
     );
   }
 
@@ -50,8 +54,8 @@ class _TelaSelecaoHeroiState extends State<TelaSelecaoHeroi> {
         onTap: habilitada ? () => _mover(delta) : null,
         child: SizedBox(
           width: 38,
-          height: 190,
-          child: Icon(icone, color: habilitada ? Colors.black87 : Colors.black26),
+          height: 160,
+          child: Icon(icone, color: habilitada ? Cores.claro : Cores.verde),
         ),
       ),
     );
@@ -61,10 +65,13 @@ class _TelaSelecaoHeroiState extends State<TelaSelecaoHeroi> {
   Widget build(BuildContext context) {
     final heroi = _jogo.herois[_atual];
     return Moldura(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(vertical: 24),
-        child: Column(
-          children: [
+      // Cabe na tela sem rolar; só rola se a janela for muito baixa.
+      child: LayoutBuilder(
+        builder: (context, c) => SingleChildScrollView(
+          child: SizedBox(
+            height: c.maxHeight < 640 ? 640 : c.maxHeight,
+            child: Column(
+              children: [
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12),
               child: Row(
@@ -73,13 +80,15 @@ class _TelaSelecaoHeroiState extends State<TelaSelecaoHeroi> {
                     icon: const Icon(Icons.arrow_back_ios_new),
                     onPressed: () => Navigator.of(context).maybePop(),
                   ),
-                  const Expanded(child: Titulo('BRASAS', tamanho: 30)),
+                  Expanded(
+                    child: Image.asset('assets/images/logo.png', height: 48),
+                  ),
                   const SizedBox(width: 48),
                 ],
               ),
             ),
             const Padding(
-              padding: EdgeInsets.fromLTRB(36, 14, 36, 22),
+              padding: EdgeInsets.fromLTRB(36, 6, 36, 12),
               child: Text(
                 'Identificamos o seu jogo, agora escolha o seu herói para ter '
                 'acesso ao perfil do personagem e as armadilhas pelo acesso digital',
@@ -87,15 +96,17 @@ class _TelaSelecaoHeroiState extends State<TelaSelecaoHeroi> {
                 style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
               ),
             ),
-            SizedBox(
-              height: 230,
+            Expanded(
               child: Stack(
                 alignment: Alignment.center,
                 children: [
                   PageView.builder(
                     controller: _pagina,
                     itemCount: _jogo.herois.length,
-                    onPageChanged: (p) => setState(() => _atual = p),
+                    onPageChanged: (p) {
+                      setState(() => _atual = p);
+                      Som.i.wush(); // passou de um personagem para o outro
+                    },
                     itemBuilder: (_, i) {
                       final h = _jogo.herois[i];
                       final foco = i == _atual;
@@ -105,34 +116,52 @@ class _TelaSelecaoHeroiState extends State<TelaSelecaoHeroi> {
                             horizontal: 10, vertical: foco ? 0 : 36),
                         child: GestureDetector(
                           onTap: () => _mover(i - _atual),
-                          child: Container(
-                            decoration: BoxDecoration(
-                              color: h.emUso ? h.cor.withValues(alpha: 0.3) : h.cor,
-                              border: Border.all(color: Colors.black26),
-                            ),
-                            alignment: Alignment.center,
-                            padding: const EdgeInsets.all(8),
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(h.icone,
-                                    size: 80,
-                                    color: Colors.white
-                                        .withValues(alpha: h.emUso ? 0.5 : 0.9)),
-                                const SizedBox(height: 8),
-                                Text(h.nome,
-                                    textAlign: TextAlign.center,
-                                    style: TextStyle(
-                                        color: Colors.white
-                                            .withValues(alpha: h.emUso ? 0.6 : 1),
-                                        fontWeight: FontWeight.w800,
-                                        fontSize: 15)),
-                                Text(h.regiao,
-                                    style: TextStyle(
-                                        color: Colors.white
-                                            .withValues(alpha: h.emUso ? 0.5 : 0.85),
-                                        fontSize: 12)),
-                              ],
+                          child: Opacity(
+                            opacity: h.emUso ? 0.3 : 1,
+                            child: Container(
+                              decoration: BoxDecoration(
+                                color: h.cor,
+                                border: Border.all(color: Cores.verde),
+                              ),
+                              child: Stack(
+                                fit: StackFit.expand,
+                                children: [
+                                  Image.asset(h.bandeira, fit: BoxFit.cover),
+                                  // Escurece a bandeira para dar ênfase ao personagem.
+                                  const DecoratedBox(
+                                    decoration: BoxDecoration(
+                                      gradient: LinearGradient(
+                                        begin: Alignment.topCenter,
+                                        end: Alignment.bottomCenter,
+                                        colors: [
+                                          Color(0x59211B2A),
+                                          Color(0x99211B2A),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                  // Vinheta: bordas bem mais escuras.
+                                  const DecoratedBox(
+                                    decoration: BoxDecoration(
+                                      gradient: RadialGradient(
+                                        radius: 0.85,
+                                        colors: [
+                                          Color(0x00211B2A),
+                                          Color(0xF2211B2A),
+                                        ],
+                                        stops: [0.4, 1.0],
+                                      ),
+                                    ),
+                                  ),
+                                  // Personagem à frente da bandeira.
+                                  Padding(
+                                    padding: const EdgeInsets.only(top: 12),
+                                    child: Image.asset(h.personagem,
+                                        fit: BoxFit.contain,
+                                        alignment: Alignment.bottomCenter),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                         ),
@@ -144,7 +173,7 @@ class _TelaSelecaoHeroiState extends State<TelaSelecaoHeroi> {
                 ],
               ),
             ),
-            const SizedBox(height: 22),
+            const SizedBox(height: 12),
             const Text('herói selecionado:',
                 style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
             const SizedBox(height: 8),
@@ -153,12 +182,15 @@ class _TelaSelecaoHeroiState extends State<TelaSelecaoHeroi> {
               children: [
                 CircleAvatar(radius: 8, backgroundColor: heroi.cor),
                 const SizedBox(width: 8),
-                Text('${heroi.nome} (${heroi.regiao})',
-                    style: const TextStyle(fontWeight: FontWeight.w600)),
+                Flexible(
+                  child: Text(heroi.nome,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(fontWeight: FontWeight.w600)),
+                ),
               ],
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(36, 14, 36, 0),
+              padding: const EdgeInsets.fromLTRB(36, 10, 36, 16),
               child: Column(
                 children: [
                   CartaoHabilidade(heroi: heroi),
@@ -183,6 +215,8 @@ class _TelaSelecaoHeroiState extends State<TelaSelecaoHeroi> {
               ),
             ),
           ],
+            ),
+          ),
         ),
       ),
     );

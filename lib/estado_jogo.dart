@@ -1,17 +1,42 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-class Heroi {
-  Heroi(this.nome, this.regiao, this.cor, this.icone, this.habilidade, {this.emUso = false});
+import 'audio.dart';
 
+class Heroi {
+  Heroi(this.nome, this.classe, this.regiao, this.cor, this.bandeira, this.personagem, this.emblema, this.vidaInicial, this.danoInicial, this.rostoX, this.rostoY, this.rostoLargura, this.habilidade, {this.emUso = false});
+
+  /// Nome do personagem.
   final String nome;
+
+  /// Classe/povo (também é a chave salva no aparelho).
+  final String classe;
   final String regiao;
   final Color cor;
-  final IconData icone;
+  /// Imagem da bandeira (assets/images/flags).
+  final String bandeira;
+
+  /// Arte do personagem (PNG transparente, assets/images/character).
+  final String personagem;
+
+  /// Emblema branco da classe (assets/images/icons).
+  final String emblema;
+
+  /// Vida e dano com que o herói começa a partida.
+  final int vidaInicial, danoInicial;
+
+  /// Onde fica a cabeça na arte do personagem, para a foto de perfil:
+  /// centro X (fração da largura), centro Y (em larguras da imagem) e a
+  /// largura do recorte (fração da largura).
+  final double rostoX, rostoY, rostoLargura;
 
   /// Habilidade especial da classe (regras do tabuleiro).
   final String habilidade;
   bool emUso;
+
+  /// Identificador usado nos arquivos de som ("piratas", "gigantes", ...),
+  /// tirado do nome da imagem da bandeira.
+  String get chave => bandeira.split('/').last.split('.').first;
 }
 
 /// Estado em memória da partida (sem backend).
@@ -28,18 +53,38 @@ class EstadoJogo extends ChangeNotifier {
 
   /// Classes fictícias inspiradas nas regiões do Brasil.
   final List<Heroi> herois = [
-    Heroi('Piratas', 'Nordeste', const Color(0xFF2E5AAC), Icons.sailing,
+    Heroi('Capitão Ambrósio Ossuário', 'Piratas', 'Nordeste', const Color(0xFF056C5B), 'assets/images/flags/piratas.png',
+        'assets/images/character/piratas-hero.png',
+        'assets/images/icons/piratas.png',
+        28, 4,
+        0.47, 0.32, 0.55,
         'Pode trocar de posição com outro jogador. Ao trocar, ativa o efeito da casa '
         'em que o oponente estava (menos com alguém que caiu na armadilha).'),
-    Heroi('Gigantes Guarás', 'Norte', const Color(0xFFC0161B), Icons.forest,
+    Heroi('Raoni Garra-Vermelha', 'Gigantes', 'Norte', const Color(0xFFC73607), 'assets/images/flags/gigantes.png',
+        'assets/images/character/gigantes-hero.png',
+        'assets/images/icons/gigantes.png',
+        30, 3,
+        0.45, 0.43, 0.45,
         'Pode chamar um jogador para a mesma casa e duelar com ele (menos com alguém '
         'que caiu na armadilha).'),
-    Heroi('Fadas da Neblina', 'Centro-Oeste', const Color(0xFFB39DDB), Icons.cloud,
+    Heroi('Tece-Sonhos Tarumã', 'Fadas', 'Centro-Oeste', const Color(0xFFB5A130), 'assets/images/flags/fadas.png',
+        'assets/images/character/fadas-hero.png',
+        'assets/images/icons/fadas.png',
+        25, 5,
+        0.5, 0.26, 0.5,
         'Pode encantar o solo: o herói que passar por lá toma 2 de dano '
         '(não acumulativo).'),
-    Heroi('Androides', 'Sudeste', const Color(0xFF00A88F), Icons.smart_toy,
+    Heroi('Embaixador Lumifuso', 'Androides', 'Sudeste', const Color(0xFF011367), 'assets/images/flags/androides.png',
+        'assets/images/character/androides-hero.png',
+        'assets/images/icons/androides.png',
+        28, 4,
+        0.49, 0.24, 0.32,
         'Pode se curar em 1 de vida (não acumulativo).'),
-    Heroi('Povo Cinza', 'Sul', const Color(0xFF8E8E93), Icons.landscape,
+    Heroi('Grã-Madre Nebeln', 'Povo Cinza', 'Sul', const Color(0xFF816F87), 'assets/images/flags/povocinza.png',
+        'assets/images/character/povocinza-hero.png',
+        'assets/images/icons/povocinza.png',
+        27, 5,
+        0.55, 0.3, 0.32,
         'Pode escolher uma das habilidades especiais dos outros heróis para a sua '
         'casa. Só pode escolher uma única vez, não pode trocar durante as rodadas.'),
   ];
@@ -57,7 +102,7 @@ class EstadoJogo extends ChangeNotifier {
     try {
       final prefs = await SharedPreferences.getInstance();
       final nome = prefs.getString(_kHeroi);
-      final h = herois.where((e) => e.nome == nome).firstOrNull;
+      final h = herois.where((e) => e.classe == nome).firstOrNull;
       if (h == null) return;
       heroi = h..emUso = true;
       vida = prefs.getInt(_kVida) ?? vidaPadrao;
@@ -75,7 +120,7 @@ class EstadoJogo extends ChangeNotifier {
         await prefs.remove(_kVida);
         await prefs.remove(_kDano);
       } else {
-        await prefs.setString(_kHeroi, heroi!.nome);
+        await prefs.setString(_kHeroi, heroi!.classe);
         await prefs.setInt(_kVida, vida);
         await prefs.setInt(_kDano, dano);
       }
@@ -88,22 +133,80 @@ class EstadoJogo extends ChangeNotifier {
     _salvar();
   }
 
+  /// A animação de entrada da aba Estado (contagem + texto) já rodou para este
+  /// herói? Evita repeti-la ao voltar de uma armadilha.
+  bool introEstadoVista = false;
+
   void escolherHeroi(Heroi h) {
+    introEstadoVista = false;
+    _animacaoVida++; // cancela qualquer queda de vida em andamento
     heroi = h..emUso = true;
-    vida = vidaPadrao;
-    dano = danoPadrao;
+    vida = h.vidaInicial;
+    dano = h.danoInicial;
     notifyListeners();
   }
 
-  /// Define vida e dano de uma vez (início da partida ou edição pelo menu).
+  /// Define a vida e o dano de uma vez, sem som nem animação.
   void definirVidaEDano(int novaVida, int novoDano) {
+    _animacaoVida++;
     vida = novaVida < 0 ? 0 : novaVida;
     dano = novoDano < 0 ? 0 : novoDano;
     notifyListeners();
   }
 
+  /// Chamado quando a vida chega a 0 por uma queda animada (abre o game over).
+  VoidCallback? aoMorrer;
+
+  int _animacaoVida = 0; // muda a cada nova alteração, para cancelar a anterior
+
+  /// Muda a vida com som.
+  /// - Perdeu vida: toca o dano e a vida cai de 1 em 1, com o grunhido do
+  ///   herói a cada ponto (um interrompe o outro); se chegar a 0, toca a morte.
+  /// - Ganhou vida: a vida sobe de uma vez e toca o gulp (cura).
+  /// [atraso] espera antes de começar (por exemplo, a tela voltar a aparecer).
+  Future<void> mudarVida(int novaVida, {Duration atraso = Duration.zero}) async {
+    final alvo = novaVida < 0 ? 0 : novaVida;
+    final minha = ++_animacaoVida;
+    if (atraso > Duration.zero) await Future<void>.delayed(atraso);
+    if (minha != _animacaoVida) return; // outra alteração assumiu
+    final atual = vida;
+    if (alvo == atual) return;
+
+    if (alvo > atual) {
+      vida = alvo;
+      notifyListeners();
+      Som.i.gulp();
+      return;
+    }
+
+    Som.i.dano();
+    await Future<void>.delayed(const Duration(milliseconds: 250)); // deixa o impacto soar
+    final passos = atual - alvo;
+    // Poucos pontos: devagar; muitos pontos: mais rápido (no máximo ~3 s no total).
+    final espera = Duration(milliseconds: (3000 / passos).clamp(140, 450).round());
+    final quem = heroi;
+    for (var i = 0; i < passos; i++) {
+      if (minha != _animacaoVida) return;
+      vida -= 1;
+      notifyListeners();
+      if (quem != null) Som.i.grunhido(quem.chave);
+      if (vida == 0) {
+        await Future<void>.delayed(const Duration(milliseconds: 350));
+        if (minha != _animacaoVida) return;
+        Som.i.morte();
+        // Deixa a melodia começar e então abre a tela de fim de jogo.
+        await Future<void>.delayed(const Duration(milliseconds: 1200));
+        if (minha == _animacaoVida) aoMorrer?.call();
+        return;
+      }
+      await Future<void>.delayed(espera);
+    }
+  }
+
   /// Trocar herói: perde o progresso e o herói antigo volta a ficar livre.
   void trocarHeroi() {
+    introEstadoVista = false;
+    _animacaoVida++; // cancela qualquer queda de vida em andamento
     heroi?.emUso = false;
     heroi = null;
     vida = vidaPadrao;

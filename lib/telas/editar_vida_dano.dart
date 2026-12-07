@@ -3,16 +3,10 @@ import 'package:flutter/material.dart';
 import '../estado_jogo.dart';
 import '../widgets/comuns.dart';
 import '../widgets/contador.dart';
-import 'principal.dart';
 
-/// Define vida e dano.
-/// - Início da partida (`heroi` informado): parte dos valores padrão; o herói só é
-///   reservado ao tocar em "Começar", então voltar não deixa herói preso.
-/// - Edição pelo menu: parte dos valores atuais do jogador.
+/// Edita vida e dano atuais do jogador (menu "Editar vida e dano").
 class TelaEditarVidaDano extends StatefulWidget {
-  const TelaEditarVidaDano({super.key, this.heroi});
-
-  final Heroi? heroi;
+  const TelaEditarVidaDano({super.key});
 
   @override
   State<TelaEditarVidaDano> createState() => _TelaEditarVidaDanoState();
@@ -20,28 +14,20 @@ class TelaEditarVidaDano extends StatefulWidget {
 
 class _TelaEditarVidaDanoState extends State<TelaEditarVidaDano> {
   final _jogo = EstadoJogo.i;
-  late int _vida = widget.heroi != null ? EstadoJogo.vidaPadrao : _jogo.vida;
-  late int _dano = widget.heroi != null ? EstadoJogo.danoPadrao : _jogo.dano;
+  late int _vida = _jogo.vida;
+  late int _dano = _jogo.dano;
   int _passoVida = 1, _passoDano = 1;
 
-  bool get _inicial => widget.heroi != null;
-
   void _confirmar() {
-    if (_inicial) {
-      _jogo.escolherHeroi(widget.heroi!);
-      _jogo.definirVidaEDano(_vida, _dano);
-      Navigator.of(context).pushAndRemoveUntil(
-        MaterialPageRoute(builder: (_) => const TelaPrincipal()),
-        (rota) => rota.isFirst,
-      );
-    } else {
-      _jogo.definirVidaEDano(_vida, _dano);
-      final aviso = ScaffoldMessenger.of(context);
-      Navigator.of(context).pop();
-      aviso
-        ..hideCurrentSnackBar()
-        ..showSnackBar(const SnackBar(content: Text('Vida e dano atualizados')));
-    }
+    // O dano (ataque) vale na hora; a vida muda com som depois que a tela
+    // anterior reaparece: perda cai de 1 em 1 com grunhidos, ganho toca o gulp.
+    _jogo.setDano(_dano);
+    _jogo.mudarVida(_vida, atraso: const Duration(milliseconds: 450));
+    final aviso = ScaffoldMessenger.of(context);
+    Navigator.of(context).pop();
+    aviso
+      ..hideCurrentSnackBar()
+      ..showSnackBar(const SnackBar(content: Text('Vida e dano atualizados')));
   }
 
   @override
@@ -49,8 +35,8 @@ class _TelaEditarVidaDanoState extends State<TelaEditarVidaDano> {
     return Scaffold(
       appBar: AppBar(
         centerTitle: true,
-        title: Text(_inicial ? 'Vida e dano iniciais' : 'Editar vida e dano',
-            style: const TextStyle(fontWeight: FontWeight.w800)),
+        title: const Text('Editar vida e dano',
+            style: TextStyle(fontWeight: FontWeight.w800)),
       ),
       body: SafeArea(
         child: Column(
@@ -60,13 +46,10 @@ class _TelaEditarVidaDanoState extends State<TelaEditarVidaDano> {
                 padding: const EdgeInsets.fromLTRB(24, 16, 24, 16),
                 child: Column(
                   children: [
-                    Text(
-                      _inicial
-                          ? 'Defina a vida e o dano de ${widget.heroi!.nome}. Durante a '
-                              'partida, o app calcula a vida perdida.'
-                          : 'Ajuste a vida e o dano a partir dos valores atuais.',
+                    const Text(
+                      'Ajuste a vida e o dano a partir dos valores atuais.',
                       textAlign: TextAlign.center,
-                      style: const TextStyle(fontSize: 14, color: Colors.black87),
+                      style: TextStyle(fontSize: 14, color: Cores.claro),
                     ),
                     const SizedBox(height: 20),
                     Contador(
@@ -92,7 +75,7 @@ class _TelaEditarVidaDanoState extends State<TelaEditarVidaDano> {
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
-              child: BotaoCinza(texto: _inicial ? 'Começar' : 'Salvar', onPressed: _confirmar),
+              child: BotaoCinza(texto: 'Salvar', onPressed: _confirmar),
             ),
           ],
         ),

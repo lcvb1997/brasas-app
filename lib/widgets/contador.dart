@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'comuns.dart';
+
 /// Ajuste de um valor com -/+ (alvos de 56 px) e passo visível (1, 5 ou 10).
 class Contador extends StatelessWidget {
   const Contador({
@@ -24,8 +26,8 @@ class Contador extends StatelessWidget {
         icon: Icon(i),
         style: IconButton.styleFrom(
           fixedSize: const Size(56, 56),
-          foregroundColor: Colors.black87,
-          side: BorderSide(color: f == null ? Colors.black12 : Colors.black54),
+          foregroundColor: Cores.claro,
+          side: BorderSide(color: f == null ? Cores.verde.withValues(alpha: 0.3) : Cores.verde),
         ),
       );
 
@@ -34,7 +36,7 @@ class Contador extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
       decoration: BoxDecoration(
-        border: Border.all(color: Colors.black38),
+        border: Border.all(color: Cores.verde),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(

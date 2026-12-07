@@ -1,17 +1,26 @@
 import 'package:flutter/material.dart';
 
+/// Identidade visual do Brasas.
 class Cores {
-  static const cinza = Color(0xFF4A4A4A);
-  static const cinzaClaro = Color(0xFFE6E6E6);
-  static const laranja = Color(0xFFFF9F45);
-  static const roxo = Color(0xFF7B5CE0);
-  static const roxoClaro = Color(0xFF9B87F0);
-  static const vermelho = Color(0xFFC0161B);
+  static const verde = Color(0xFF757C6C); // #757C6C
+  static const escuro = Color(0xFF211B2A); // #211B2A
+  static const vinho = Color(0xFF7E1125); // #7E1125
+  static const laranja = Color(0xFFF35E27); // #F35E27
+  static const claro = Color(0xFFE8E6EC); // #E8E6EC
+  /// Escuro um pouco mais claro, para cartões e campos sobre o fundo.
+  static const superficie = Color(0xFF352F3D);
+
+  // Aliases usados pelas telas.
+  static const cinza = laranja; // botões e elementos principais
+  static const cinzaClaro = superficie;
+  static const roxo = superficie; // cartas viradas para baixo
+  static const roxoClaro = verde; // cartas já encontradas
+  static const vermelho = vinho; // ações destrutivas
 }
 
 /// Moldura simples respeitando as áreas seguras do aparelho.
 class Moldura extends StatelessWidget {
-  const Moldura({super.key, required this.child, this.fundo = Colors.white});
+  const Moldura({super.key, required this.child, this.fundo = Cores.escuro});
 
   final Widget child;
   final Color fundo;
@@ -36,6 +45,7 @@ class BotaoCinza extends StatelessWidget {
       child: FilledButton(
         style: FilledButton.styleFrom(
           backgroundColor: Cores.cinza,
+          foregroundColor: Colors.white,
           disabledBackgroundColor: Cores.cinzaClaro,
           disabledForegroundColor: Colors.white,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -61,8 +71,8 @@ class BotaoContorno extends StatelessWidget {
       height: 46,
       child: OutlinedButton(
         style: OutlinedButton.styleFrom(
-          foregroundColor: Colors.black87,
-          side: const BorderSide(color: Colors.black54),
+          foregroundColor: Cores.claro,
+          side: const BorderSide(color: Cores.verde),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           textStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
         ),
@@ -95,7 +105,7 @@ class Explicacao extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Text(
         texto,
-        style: const TextStyle(fontSize: 14, color: Colors.black87),
+        style: const TextStyle(fontSize: 14, color: Cores.claro),
       );
 }
 

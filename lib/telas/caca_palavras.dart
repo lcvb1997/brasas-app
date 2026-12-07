@@ -33,12 +33,12 @@ class _TelaCacaPalavrasState extends State<TelaCacaPalavras> {
   ];
   static const _palavras = ['ORIGENS', 'VALORES', 'LAÇOS', 'FILHO', 'MÃE', 'LAR'];
   static const _coresFaixa = [
-    Color(0xFFE040FB),
-    Color(0xFFFF4081),
-    Color(0xFF40C4FF),
-    Color(0xFFFFAB00),
-    Color(0xFF7C4DFF),
-    Color(0xFF69F0AE),
+    Cores.laranja,
+    Cores.vinho,
+    Cores.verde,
+    Cores.laranja,
+    Cores.vinho,
+    Cores.verde,
   ];
 
   static int get _n => _grade.length;
@@ -166,18 +166,18 @@ class _CartaoPalavras extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: const Color(0xFFE8486A)),
+        border: Border.all(color: Cores.laranja),
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
         children: [
           Container(
             width: double.infinity,
-            color: const Color(0xFFE8486A),
+            color: Cores.laranja,
             padding: const EdgeInsets.symmetric(vertical: 6),
             child: const Text('FAMÍLIA',
                 textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
+                style: TextStyle(color: Cores.claro, fontWeight: FontWeight.w800)),
           ),
           Padding(
             padding: const EdgeInsets.all(10),
@@ -191,7 +191,7 @@ class _CartaoPalavras extends StatelessWidget {
                     p,
                     style: TextStyle(
                       fontWeight: FontWeight.w700,
-                      color: achadas.contains(p) ? Colors.black38 : Colors.black87,
+                      color: achadas.contains(p) ? Cores.verde : Cores.claro,
                       decoration: achadas.contains(p) ? TextDecoration.lineThrough : null,
                       decorationThickness: 2,
                     ),
@@ -218,12 +218,12 @@ class _GradePainter extends CustomPainter {
     final t = size.width / n;
     Offset centro(_Cel c) => Offset((c.$2 + 0.5) * t, (c.$1 + 0.5) * t);
 
-    canvas.drawRect(Offset.zero & size, Paint()..color = const Color(0xFFF3EEF8));
+    canvas.drawRect(Offset.zero & size, Paint()..color = Cores.superficie);
     canvas.drawRect(
         Offset.zero & size,
         Paint()
           ..style = PaintingStyle.stroke
-          ..color = Colors.black26);
+          ..color = Cores.verde);
 
     void faixa(_Cel a, _Cel b, Color cor) => canvas.drawLine(
           centro(a),
@@ -238,7 +238,7 @@ class _GradePainter extends CustomPainter {
       faixa(a.inicio, a.fim, a.cor.withValues(alpha: 0.75));
     }
     if (selecao != null) {
-      faixa(selecao!.$1, selecao!.$2, Colors.grey.withValues(alpha: 0.45));
+      faixa(selecao!.$1, selecao!.$2, Cores.verde.withValues(alpha: 0.45));
     }
 
     for (var r = 0; r < n; r++) {
@@ -247,7 +247,7 @@ class _GradePainter extends CustomPainter {
           text: TextSpan(
             text: grade[r][c],
             style: TextStyle(
-                fontSize: t * 0.48, fontWeight: FontWeight.w800, color: Colors.black87),
+                fontSize: t * 0.48, fontWeight: FontWeight.w800, color: Cores.claro),
           ),
           textDirection: TextDirection.ltr,
         )..layout();

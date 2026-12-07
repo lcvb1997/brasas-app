@@ -82,11 +82,11 @@ class _TelaJogoMemoriaState extends State<TelaJogoMemoria> {
           color: c.achada
               ? Cores.roxoClaro.withValues(alpha: 0.45)
               : (aberta ? Cores.laranja : Cores.roxo),
-          border: Border.all(color: Colors.black54),
+          border: Border.all(color: Cores.verde),
           borderRadius: BorderRadius.circular(4),
         ),
         child: aberta
-            ? Icon(c.icone, color: c.achada ? Colors.white : Colors.black87, size: 34)
+            ? Icon(c.icone, color: Cores.claro, size: 34)
             : null,
       ),
     );
