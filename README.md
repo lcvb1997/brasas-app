@@ -8,11 +8,34 @@ classe e sortear as provações (armadilhas) durante a partida.
 
 ## O que o app faz
 
-- **Escolha do herói:** Piratas, Gigantes Guarás, Fadas da Neblina, Androides e Povo
-  Cinza, cada um com a sua habilidade especial e a regra geral das casas especiais.
-- **Vida e dano:** definidos no início da partida (padrão: 100 de vida e 3 de dano) e
-  editáveis a qualquer momento pelo menu ⋮ → *Editar vida e dano*, a partir dos valores
-  atuais.
+- **Tela inicial:** logo sobre a arte de fundo, com vinheta e brasas em pixel caindo na
+  diagonal. O app usa **modo escuro** com a paleta Brasas (`#757C6C`, `#211B2A`,
+  `#7E1125`, `#F35E27`, `#E8E6EC`).
+- **Transições dramáticas:** *Entrar* escurece tudo até o preto (só as brasas ficam) e
+  surge a seleção de herói; *Selecionar* leva a uma tela de carregamento em que a logo
+  se completa da esquerda para a direita em 3 s (com pausas em 50% e 75%) antes de
+  abrir o jogo.
+- **Escolha do herói:** carrossel com a arte do personagem à frente da bandeira da
+  classe (com overlay e vinheta). Cada herói já começa com vida e dano próprios, sem
+  tela de estatísticas iniciais:
+
+  | Classe | Herói | Vida | Dano |
+  | --- | --- | --- | --- |
+  | Piratas | Capitão Ambrósio Ossuário | 28 | 4 |
+  | Gigantes | Raoni Garra-Vermelha | 30 | 3 |
+  | Fadas | Tece-Sonhos Tarumã | 25 | 5 |
+  | Povo Cinza | Grã-Madre Nebeln | 27 | 5 |
+  | Androides | Embaixador Lumifuso | 28 | 4 |
+
+- **Aba Estado:** foto de perfil circular (recorte da cabeça do herói), vida e dano
+  contando de 0 até o valor, e em seguida a habilidade especial e a regra das casas
+  especiais aparecendo letra por letra. Essa animação só roda uma vez por herói (não
+  repete ao voltar de uma armadilha).
+- **Vida e dano:** editáveis a qualquer momento pelo menu ⋮ → *Editar vida e dano*.
+  Ao perder vida, a tela mostra a queda de 1 em 1; ao ganhar, a vida sobe de uma vez.
+- **Game over:** quando a vida chega a 0, a tela some para uma tela preta com cinzas
+  caindo e “VOCÊ MORREU” em vermelho. O botão *Voltar* aparece após 3 s, libera o
+  herói e leva ao início.
 - **Armadilhas:** uma roleta sorteia a provação (*Desvendar as escrituras* ou
   *Encontre a saída*). Cada tentativa errada nos minijogos custa 1 ponto de vida, que o
   app desconta sozinho.
@@ -20,7 +43,23 @@ classe e sortear as provações (armadilhas) durante a partida.
   Trocar de herói e sair liberam o herói anterior.
 - **Partida salva:** herói, vida e dano ficam guardados no navegador/aparelho, então a
   partida continua ao recarregar a página ou voltar de outro app. Só é apagada ao sair
-  do jogo ou trocar de herói.
+  do jogo, trocar de herói ou no game over.
+
+### Sons (chiptune 8-bit)
+
+Efeitos em `assets/sounds/`, todos com fade in/out:
+
+| Momento | Som |
+| --- | --- |
+| Tocar em *Entrar* | `plim` e, logo depois, `chama` |
+| Passar de herói no carrossel | `wush` |
+| Selecionar herói | som da classe em `assets/sounds/selection/` |
+| Perder vida | `dano`, depois um grunhido do herói a cada ponto perdido (um interrompe o outro) |
+| Ganhar vida | `gulp` |
+| Vida chegando a 0 | `morte`, seguida da tela de game over |
+
+> Navegadores só liberam som depois de um toque do usuário; o primeiro som sai ao tocar
+> em *Entrar*.
 
 > Cada aparelho guarda a sua própria partida. Não há servidor: os jogadores não se
 > comunicam entre si, então dois jogadores podem escolher o mesmo herói.
@@ -54,7 +93,7 @@ flutter build ipa
 Requer o [Flutter](https://docs.flutter.dev/get-started/install) (stable).
 
 ```bash
-flutter pub get
+flutter pub get             # necessário após mudar dependências (ex.: audioplayers)
 flutter run -d chrome        # ou: flutter run -d web-server --web-port 8088
 flutter analyze
 ```
@@ -65,6 +104,9 @@ Gerar as versões de distribuição:
 flutter build apk --release                                # Android
 flutter build web --release --base-href "/brasas-app/"     # Web (PWA)
 ```
+
+> Sons, imagens e a nova dependência `audioplayers` exigem reiniciar o app (hot reload
+> não carrega assets novos).
 
 > No Windows, caminhos com acentos (como `Área de Trabalho`) quebram o analisador do
 > Dart. Se acontecer, monte a pasta em uma letra de unidade com
@@ -80,19 +122,23 @@ publica no GitHub Pages (leva alguns minutos).
 
 ```
 lib/
-  main.dart                 tema e rotas iniciais (abre direto no jogo se houver partida salva)
-  estado_jogo.dart          heróis, vida/dano e persistência (shared_preferences)
+  main.dart                 tema escuro e rotas iniciais (abre direto no jogo se houver partida salva)
+  estado_jogo.dart          heróis, vida/dano, queda de vida animada e persistência
+  audio.dart                efeitos sonoros (audioplayers)
   telas/
-    inicio.dart             tela "Entrar"
-    selecao_heroi.dart      escolha do herói e da habilidade
-    editar_vida_dano.dart   vida e dano iniciais / edição pelo menu
+    inicio.dart             tela "Entrar" (arte, vinheta e brasas)
+    selecao_heroi.dart      carrossel de heróis
+    selecionando_heroi.dart carregamento (logo se completando)
+    game_over.dart          tela "Você morreu"
+    editar_vida_dano.dart   edição de vida e dano pelo menu
     principal.dart          casca do jogo: abas Estado e Armadilhas, menu ⋮, voltar
     estado.dart             aba Estado
     armadilhas.dart         aba Armadilhas (roleta)
     caca_palavras.dart      minijogo "Desvendar as escrituras"
     jogo_memoria.dart       minijogo "Encontre a saída"
     resultado.dart          resultado da provação
-  widgets/                  componentes compartilhados
+  widgets/                  componentes (brasas caindo, foto do herói, transições...)
+assets/                     images (logo, fundo, personagens, bandeiras, ícones) e sounds
 ```
 
 ## Pendências
