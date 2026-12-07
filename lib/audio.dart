@@ -26,6 +26,8 @@ class Som {
         'sounds/chama.wav',
         'sounds/wush.wav',
         'sounds/dano.wav',
+        'sounds/espada.wav',
+        'sounds/estilhaco.wav',
         'sounds/gulp.wav',
         'sounds/morte.wav',
         for (final c in _classes) 'sounds/grunhido_$c.wav',
@@ -78,6 +80,12 @@ class Som {
 
   /// Grunhido do personagem a cada ponto de vida perdido; um interrompe o outro.
   void grunhido(String chave) => _tocar('grunhido', 'sounds/grunhido_$chave.wav');
+
+  /// Dano aumentou: espada sendo desembainhada.
+  void espada() => _tocar('ferro', 'sounds/espada.wav');
+
+  /// Dano diminuiu: ferro se estilhaçando.
+  void estilhaco() => _tocar('ferro', 'sounds/estilhaco.wav');
 
   /// Ganhou vida (cura).
   void gulp() => _tocar('gulp', 'sounds/gulp.wav');

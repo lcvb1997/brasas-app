@@ -61,6 +61,8 @@ Efeitos em `assets/sounds/`, todos com fade in/out:
 | Selecionar herói | som da classe em `assets/sounds/selection/` |
 | Perder vida (botão −, ou erro em minijogo) | `dano` e, quando termina, o grunhido do herói (um interrompe o outro) (um interrompe o outro) |
 | Ganhar vida (botão +) | `gulp` |
+| Aumentar o dano | `espada` (lâmina sendo desembainhada) |
+| Reduzir o dano | `estilhaco` (ferro se quebrando) |
 | Vida chegando a 0 | `morte`, seguida da tela de game over |
 
 > Navegadores só liberam som depois de um toque do usuário; o primeiro som sai ao tocar

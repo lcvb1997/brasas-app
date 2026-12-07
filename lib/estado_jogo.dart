@@ -236,8 +236,10 @@ class EstadoJogo extends ChangeNotifier {
   void ajustarDano(int delta) {
     final novo = (dano + delta).clamp(0, 99);
     if (novo == dano) return;
+    final subiu = novo > dano;
     dano = novo;
     notifyListeners();
+    subiu ? Som.i.espada() : Som.i.estilhaco();
   }
 
   /// Trocar herói: perde o progresso e o herói antigo volta a ficar livre.
