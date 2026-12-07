@@ -4,14 +4,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'audio.dart';
 
 class Heroi {
-  Heroi(this.nome, this.classe, this.regiao, this.cor, this.bandeira, this.personagem, this.emblema, this.vidaInicial, this.danoInicial, this.rostoX, this.rostoY, this.rostoLargura, this.habilidade, {this.emUso = false});
+  Heroi(this.nome, this.classe, this.titulo, this.cor, this.bandeira, this.personagem, this.emblema, this.vidaInicial, this.danoInicial, this.rostoX, this.rostoY, this.rostoLargura, this.habilidade, {this.emUso = false});
 
   /// Nome do personagem.
   final String nome;
 
   /// Classe/povo (também é a chave salva no aparelho).
   final String classe;
-  final String regiao;
+  final String titulo;
   final Color cor;
   /// Imagem da bandeira (assets/images/flags).
   final String bandeira;
@@ -53,34 +53,34 @@ class EstadoJogo extends ChangeNotifier {
 
   /// Classes fictícias inspiradas nas regiões do Brasil.
   final List<Heroi> herois = [
-    Heroi('Capitão Ambrósio Ossuário', 'Piratas', 'Nordeste', const Color(0xFF056C5B), 'assets/images/flags/piratas.png',
+    Heroi('Capitão Ambrósio Ossuário', 'Piratas', 'Piratas da Areia', const Color(0xFF056C5B), 'assets/images/flags/piratas.png',
         'assets/images/character/piratas-hero.png',
         'assets/images/icons/piratas.png',
         28, 4,
         0.47, 0.32, 0.55,
         'Pode trocar de posição com outro jogador. Ao trocar, ativa o efeito da casa '
         'em que o oponente estava (menos com alguém que caiu na armadilha).'),
-    Heroi('Raoni Garra-Vermelha', 'Gigantes', 'Norte', const Color(0xFFC73607), 'assets/images/flags/gigantes.png',
+    Heroi('Raoni Garra-Vermelha', 'Gigantes', 'Gigantes-Guarás', const Color(0xFFC73607), 'assets/images/flags/gigantes.png',
         'assets/images/character/gigantes-hero.png',
         'assets/images/icons/gigantes.png',
         30, 3,
         0.45, 0.43, 0.45,
         'Pode chamar um jogador para a mesma casa e duelar com ele (menos com alguém '
         'que caiu na armadilha).'),
-    Heroi('Tece-Sonhos Tarumã', 'Fadas', 'Centro-Oeste', const Color(0xFFB5A130), 'assets/images/flags/fadas.png',
+    Heroi('Tece-Sonhos Tarumã', 'Fadas', 'Fadas da Neblina', const Color(0xFFB5A130), 'assets/images/flags/fadas.png',
         'assets/images/character/fadas-hero.png',
         'assets/images/icons/fadas.png',
         25, 5,
         0.5, 0.26, 0.5,
         'Pode encantar o solo: o herói que passar por lá toma 2 de dano '
         '(não acumulativo).'),
-    Heroi('Embaixador Lumifuso', 'Androides', 'Sudeste', const Color(0xFF011367), 'assets/images/flags/androides.png',
+    Heroi('Embaixador Lumifuso', 'Androides', 'Androides', const Color(0xFF011367), 'assets/images/flags/androides.png',
         'assets/images/character/androides-hero.png',
         'assets/images/icons/androides.png',
         28, 4,
         0.49, 0.24, 0.32,
         'Pode se curar em 1 de vida (não acumulativo).'),
-    Heroi('Grã-Madre Nebeln', 'Povo Cinza', 'Sul', const Color(0xFF816F87), 'assets/images/flags/povocinza.png',
+    Heroi('Grã-Madre Nebeln', 'Povo Cinza', 'Povo Cinza', const Color(0xFF816F87), 'assets/images/flags/povocinza.png',
         'assets/images/character/povocinza-hero.png',
         'assets/images/icons/povocinza.png',
         27, 5,
@@ -179,8 +179,9 @@ class EstadoJogo extends ChangeNotifier {
       return;
     }
 
+    // O dano toca primeiro; os grunhidos entram quando ele termina.
     Som.i.dano();
-    await Future<void>.delayed(const Duration(milliseconds: 250)); // deixa o impacto soar
+    await Future<void>.delayed(Som.duracaoDano);
     final passos = atual - alvo;
     // Poucos pontos: devagar; muitos pontos: mais rápido (no máximo ~3 s no total).
     final espera = Duration(milliseconds: (3000 / passos).clamp(140, 450).round());
@@ -204,7 +205,7 @@ class EstadoJogo extends ChangeNotifier {
   }
 
   /// Ajuste direto de vida pelos botões − / + (muda na hora, com som).
-  /// - Perder: dano + grunhido do herói; ao chegar a 0, morte e fim de jogo.
+  /// - Perder: dano e, depois, o grunhido do herói; ao chegar a 0, morte e fim de jogo.
   /// - Ganhar: gulp.
   void ajustarVida(int delta) {
     final nova = (vida + delta).clamp(0, 999);
@@ -217,14 +218,14 @@ class EstadoJogo extends ChangeNotifier {
       Som.i.gulp();
       return;
     }
-    Som.i.dano();
     final quem = heroi;
-    if (quem != null) Som.i.grunhido(quem.chave);
+    if (quem != null) Som.i.golpe(quem.chave); // dano e, em seguida, grunhido
     if (vida == 0) _morrer(minha);
   }
 
   Future<void> _morrer(int token) async {
-    await Future<void>.delayed(const Duration(milliseconds: 350));
+    // Espera o dano e o início do grunhido antes da melodia de morte.
+    await Future<void>.delayed(Som.duracaoDano + const Duration(milliseconds: 500));
     if (token != _animacaoVida) return;
     Som.i.morte();
     await Future<void>.delayed(const Duration(milliseconds: 1200));

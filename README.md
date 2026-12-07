@@ -36,7 +36,7 @@ Equipe do trabalho: Cíntia Alves, Lucas de Castro, Lara Abreu, Luiza Delfino, M
   especiais aparecendo letra por letra. Essa animação só roda uma vez por herói (não
   repete ao voltar de uma armadilha).
 - **Vida e dano:** botões − e + embaixo de cada cartão na aba Estado, que mudam o valor
-  na hora. Perder vida toca `dano` e o grunhido do herói; ganhar toca `gulp`; chegar a 0
+  na hora. Perder vida toca `dano` e, em seguida, o grunhido do herói; ganhar toca `gulp`; chegar a 0
   leva ao game over.
 - **Game over:** quando a vida chega a 0, a tela some para uma tela preta com cinzas
   caindo e “VOCÊ MORREU” em vermelho. O botão *Voltar* aparece após 3 s, libera o
@@ -59,7 +59,7 @@ Efeitos em `assets/sounds/`, todos com fade in/out:
 | Tocar em *Entrar* | `plim` e, logo depois, `chama` |
 | Passar de herói no carrossel | `wush` |
 | Selecionar herói | som da classe em `assets/sounds/selection/` |
-| Perder vida (botão −, ou erro em minijogo) | `dano` e um grunhido do herói por ponto perdido (um interrompe o outro) |
+| Perder vida (botão −, ou erro em minijogo) | `dano` e, quando termina, o grunhido do herói (um interrompe o outro) (um interrompe o outro) |
 | Ganhar vida (botão +) | `gulp` |
 | Vida chegando a 0 | `morte`, seguida da tela de game over |
 

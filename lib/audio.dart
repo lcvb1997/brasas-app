@@ -59,8 +59,22 @@ class Som {
   /// Personagem selecionado ([chave] = "piratas", "gigantes", ...).
   void selecao(String chave) => _tocar('selecao', 'sounds/selection/$chave.wav');
 
-  /// Impacto do dano (antes de a vida começar a cair).
+  /// Duração do dano.wav: o grunhido entra logo depois dele.
+  static const duracaoDano = Duration(milliseconds: 300);
+
+  /// Impacto do dano.
   void dano() => _tocar('dano', 'sounds/dano.wav');
+
+  int _golpe = 0;
+
+  /// Perda de vida: o dano toca primeiro e, quando termina, o grunhido do
+  /// herói. Um novo golpe reinicia tudo (o grunhido pendente é descartado).
+  Future<void> golpe(String chave) async {
+    final meu = ++_golpe;
+    dano();
+    await Future<void>.delayed(duracaoDano);
+    if (meu == _golpe) grunhido(chave);
+  }
 
   /// Grunhido do personagem a cada ponto de vida perdido; um interrompe o outro.
   void grunhido(String chave) => _tocar('grunhido', 'sounds/grunhido_$chave.wav');

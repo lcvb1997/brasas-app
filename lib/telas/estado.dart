@@ -94,7 +94,7 @@ class _PaginaEstadoState extends State<PaginaEstado> with TickerProviderStateMix
               const SizedBox(height: 12),
               Text(jogo.heroi?.nome ?? '',
                   style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
-              Text(jogo.heroi == null ? '' : '${jogo.heroi!.classe} · ${jogo.heroi!.regiao}',
+              Text(jogo.heroi == null ? '' : jogo.heroi!.titulo,
                   style: const TextStyle(fontSize: 14, color: Cores.verde)),
               const SizedBox(height: 28),
               Row(
