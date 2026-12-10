@@ -59,14 +59,14 @@ class EstadoJogo extends ChangeNotifier {
         28, 4,
         0.47, 0.32, 0.55,
         'Pode trocar de posição com outro jogador. Ao trocar, ativa o efeito da casa '
-        'em que o oponente estava (menos com alguém que caiu na armadilha).'),
+        'em que o oponente estava (menos com alguém que caiu na masmorra).'),
     Heroi('Raoni Garra-Vermelha', 'Gigantes', 'Gigantes-Guarás', const Color(0xFFC73607), 'assets/images/flags/gigantes.png',
         'assets/images/character/gigantes-hero.png',
         'assets/images/icons/gigantes.png',
         30, 3,
         0.45, 0.43, 0.45,
         'Pode chamar um jogador para a mesma casa e duelar com ele (menos com alguém '
-        'que caiu na armadilha).'),
+        'que caiu na masmorra).'),
     Heroi('Tece-Sonhos Tarumã', 'Fadas', 'Fadas da Neblina', const Color(0xFFB5A130), 'assets/images/flags/fadas.png',
         'assets/images/character/fadas-hero.png',
         'assets/images/icons/fadas.png',
@@ -134,7 +134,7 @@ class EstadoJogo extends ChangeNotifier {
   }
 
   /// A animação de entrada da aba Estado (contagem + texto) já rodou para este
-  /// herói? Evita repeti-la ao voltar de uma armadilha.
+  /// herói? Evita repeti-la ao voltar de uma masmorra.
   bool introEstadoVista = false;
 
   void escolherHeroi(Heroi h) {
@@ -159,56 +159,23 @@ class EstadoJogo extends ChangeNotifier {
 
   int _animacaoVida = 0; // muda a cada nova alteração, para cancelar a anterior
 
-  /// Muda a vida com som.
-  /// - Perdeu vida: toca o dano e a vida cai de 1 em 1, com o grunhido do
-  ///   herói a cada ponto (um interrompe o outro); se chegar a 0, toca a morte.
-  /// - Ganhou vida: a vida sobe de uma vez e toca o gulp (cura).
+  /// Muda a vida (ao voltar de uma masmorra), igual aos botões − / +:
+  /// a vida muda de uma vez, com o mesmo som do botão.
   /// [atraso] espera antes de começar (por exemplo, a tela voltar a aparecer).
   Future<void> mudarVida(int novaVida, {Duration atraso = Duration.zero}) async {
-    final alvo = novaVida < 0 ? 0 : novaVida;
     final minha = ++_animacaoVida;
     if (atraso > Duration.zero) await Future<void>.delayed(atraso);
     if (minha != _animacaoVida) return; // outra alteração assumiu
-    final atual = vida;
-    if (alvo == atual) return;
-
-    if (alvo > atual) {
-      vida = alvo;
-      notifyListeners();
-      Som.i.gulp();
-      return;
-    }
-
-    // O dano toca primeiro; os grunhidos entram quando ele termina.
-    Som.i.dano();
-    await Future<void>.delayed(Som.duracaoDano);
-    final passos = atual - alvo;
-    // Poucos pontos: devagar; muitos pontos: mais rápido (no máximo ~3 s no total).
-    final espera = Duration(milliseconds: (3000 / passos).clamp(140, 450).round());
-    final quem = heroi;
-    for (var i = 0; i < passos; i++) {
-      if (minha != _animacaoVida) return;
-      vida -= 1;
-      notifyListeners();
-      if (quem != null) Som.i.grunhido(quem.chave);
-      if (vida == 0) {
-        await Future<void>.delayed(const Duration(milliseconds: 350));
-        if (minha != _animacaoVida) return;
-        Som.i.morte();
-        // Deixa a melodia começar e então abre a tela de fim de jogo.
-        await Future<void>.delayed(const Duration(milliseconds: 1200));
-        if (minha == _animacaoVida) aoMorrer?.call();
-        return;
-      }
-      await Future<void>.delayed(espera);
-    }
+    _aplicarVida(novaVida);
   }
 
   /// Ajuste direto de vida pelos botões − / + (muda na hora, com som).
   /// - Perder: dano e, depois, o grunhido do herói; ao chegar a 0, morte e fim de jogo.
   /// - Ganhar: gulp.
-  void ajustarVida(int delta) {
-    final nova = (vida + delta).clamp(0, 999);
+  void ajustarVida(int delta) => _aplicarVida(vida + delta);
+
+  void _aplicarVida(int novaVida) {
+    final nova = novaVida.clamp(0, 999);
     if (nova == vida) return;
     final minha = ++_animacaoVida; // cancela qualquer queda em andamento
     final perdeu = nova < vida;

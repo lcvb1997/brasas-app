@@ -91,7 +91,7 @@ class _TelaSelecaoHeroiState extends State<TelaSelecaoHeroi> {
               padding: EdgeInsets.fromLTRB(36, 6, 36, 12),
               child: Text(
                 'Identificamos o seu jogo, agora escolha o seu herói para ter '
-                'acesso ao perfil do personagem e as armadilhas pelo acesso digital',
+                'acesso ao perfil do personagem e a masmorra pelo acesso digital',
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
               ),

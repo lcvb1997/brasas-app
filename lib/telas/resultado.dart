@@ -21,8 +21,9 @@ class TelaResultado extends StatelessWidget {
   int get vidaDepois => (vidaAntes - falhas).clamp(0, vidaAntes);
 
   void _voltar(BuildContext context) {
-    // A tela do jogo conta a vida de antes e só depois a perda cai, com som.
-    EstadoJogo.i.mudarVida(vidaDepois, atraso: const Duration(milliseconds: 2700));
+    // A tela do jogo mostra a vida de antes e, logo depois (< 2 s), a perda cai
+    // com o mesmo som do botão −.
+    EstadoJogo.i.mudarVida(vidaDepois, atraso: const Duration(milliseconds: 1000));
     Navigator.of(context).pushAndRemoveUntil(
       MaterialPageRoute(builder: (_) => const TelaPrincipal()),
       (rota) => rota.isFirst,

@@ -5,7 +5,7 @@
     "display": "standalone",
     "background_color": "#211B2A",
     "theme_color": "#211B2A",
-    "description": "Companion do jogador de Brasas: vida, dano e armadilhas.",
+    "description": "Companion do jogador de Brasas: vida, dano e masmorra.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 
 import '../estado_jogo.dart';
@@ -20,18 +22,18 @@ class _Achada {
 }
 
 class _TelaCacaPalavrasState extends State<TelaCacaPalavras> {
-  // ORIGENS e VALORES nas linhas, LAÇOS e FILHO nas colunas,
-  // LAR na coluna 3 e MÃE na diagonal subindo.
-  static const _grade = [
-    'SOETUFL',
-    'VÃNLBIA',
-    'MUTACLÇ',
-    'PISREHO',
-    'GUTDNOS',
-    'ORIGENS',
-    'VALORES',
+  /// Banco de palavras: a cada teste são sorteadas [_qtdPalavras] delas.
+  static const _banco = [
+    'ORIGENS', 'VALORES', 'LAÇOS', 'FILHO', 'MÃE', 'LAR', //
+    'PILHAR', 'ATACAR', 'DEFENDER', 'CORRER', 'FUGIR', //
+    'FOSSO', 'PROTEÇÃO', 'LUZ', 'NÉVOA',
   ];
-  static const _palavras = ['ORIGENS', 'VALORES', 'LAÇOS', 'FILHO', 'MÃE', 'LAR'];
+  static const _qtdPalavras = 8;
+  static const _tamanho = 10;
+
+  late final (List<String>, List<String>) _jogo = _gerarJogo();
+  List<String> get _grade => _jogo.$1;
+  List<String> get _palavras => _jogo.$2;
   static const _coresFaixa = [
     Cores.laranja,
     Cores.vinho,
@@ -41,7 +43,75 @@ class _TelaCacaPalavrasState extends State<TelaCacaPalavras> {
     Cores.verde,
   ];
 
-  static int get _n => _grade.length;
+  int get _n => _grade.length;
+
+  static const _direcoes = [
+    (0, 1), (1, 0), (1, 1), (-1, 1), (0, -1), (-1, 0), (-1, -1), (1, -1), //
+  ];
+
+  /// Sorteia as palavras e as posiciona aleatoriamente na grade, garantindo
+  /// que cada uma apareça uma única vez (em qualquer direção).
+  static (List<String>, List<String>) _gerarJogo() {
+    final rnd = Random();
+    const n = _tamanho;
+    const preenchimento = 'ABCDEFGHIJLMNOPRSTUVZ';
+    while (true) {
+      final palavras = ([..._banco]..shuffle(rnd)).take(_qtdPalavras).toList();
+      final g = List.generate(n, (_) => List<String?>.filled(n, null));
+      var ok = true;
+      // Palavras maiores primeiro: mais fácil de encaixar.
+      for (final w in [...palavras]..sort((a, b) => b.length - a.length)) {
+        final opcoes = <(int, int, int, int)>[];
+        for (final (dr, dc) in _direcoes) {
+          for (var i = 0; i < n; i++) {
+            for (var j = 0; j < n; j++) {
+              var cabe = true;
+              for (var k = 0; k < w.length && cabe; k++) {
+                final r = i + dr * k, c = j + dc * k;
+                cabe = r >= 0 && r < n && c >= 0 && c < n &&
+                    (g[r][c] == null || g[r][c] == w[k]);
+              }
+              if (cabe) opcoes.add((i, j, dr, dc));
+            }
+          }
+        }
+        if (opcoes.isEmpty) {
+          ok = false;
+          break;
+        }
+        final (i, j, dr, dc) = opcoes[rnd.nextInt(opcoes.length)];
+        for (var k = 0; k < w.length; k++) {
+          g[i + dr * k][j + dc * k] = w[k];
+        }
+      }
+      if (!ok) continue;
+      final grade = [
+        for (final linha in g)
+          linha.map((ch) => ch ?? preenchimento[rnd.nextInt(preenchimento.length)]).join(),
+      ];
+      if (palavras.every((w) => _ocorrencias(grade, w) == 1)) return (grade, palavras);
+    }
+  }
+
+  static int _ocorrencias(List<String> grade, String w) {
+    final n = grade.length;
+    var total = 0;
+    for (final (dr, dc) in _direcoes) {
+      for (var i = 0; i < n; i++) {
+        for (var j = 0; j < n; j++) {
+          var achou = true;
+          for (var k = 0; k < w.length && achou; k++) {
+            final r = i + dr * k, c = j + dc * k;
+            achou = r >= 0 && r < n && c >= 0 && c < n && grade[r][c] == w[k];
+          }
+          if (achou) total++;
+        }
+      }
+    }
+    // Palavras palíndromas seriam contadas duas vezes (ida e volta).
+    final palindromo = w == w.split('').reversed.join();
+    return palindromo ? total ~/ 2 : total;
+  }
 
   final _relogio = Stopwatch()..start();
   final _vidaAntes = EstadoJogo.i.vida;
@@ -111,8 +181,8 @@ class _TelaCacaPalavrasState extends State<TelaCacaPalavras> {
             const Padding(
               padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               child: Explicacao(
-                  texto: 'Arraste sobre as letras para encontrar as palavras da '
-                      'família. Cada tentativa errada custa 1 ponto de vida.'),
+                  texto: 'Arraste sobre as letras para encontrar as palavras '
+                      'escondidas nas escrituras. Cada tentativa errada custa 1 ponto de vida.'),
             ),
             VidaPerdida(vida: _vidaAntes, falhas: _falhas),
             const SizedBox(height: 12),
@@ -175,7 +245,7 @@ class _CartaoPalavras extends StatelessWidget {
             width: double.infinity,
             color: Cores.laranja,
             padding: const EdgeInsets.symmetric(vertical: 6),
-            child: const Text('FAMÍLIA',
+            child: const Text('ESCRITURAS',
                 textAlign: TextAlign.center,
                 style: TextStyle(color: Cores.claro, fontWeight: FontWeight.w800)),
           ),
@@ -183,7 +253,7 @@ class _CartaoPalavras extends StatelessWidget {
             padding: const EdgeInsets.all(10),
             child: Wrap(
               alignment: WrapAlignment.center,
-              spacing: 18,
+              spacing: 14,
               runSpacing: 6,
               children: [
                 for (final p in palavras)

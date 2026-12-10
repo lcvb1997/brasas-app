@@ -6,20 +6,21 @@ import '../widgets/comuns.dart';
 import 'caca_palavras.dart';
 import 'jogo_memoria.dart';
 
-class PaginaArmadilhas extends StatefulWidget {
-  const PaginaArmadilhas({super.key});
+class PaginaMasmorra extends StatefulWidget {
+  const PaginaMasmorra({super.key});
 
   @override
-  State<PaginaArmadilhas> createState() => _PaginaArmadilhasState();
+  State<PaginaMasmorra> createState() => _PaginaMasmorraState();
 }
 
-class _PaginaArmadilhasState extends State<PaginaArmadilhas>
+class _PaginaMasmorraState extends State<PaginaMasmorra>
     with SingleTickerProviderStateMixin {
   late final AnimationController _giro =
       AnimationController(vsync: this, duration: const Duration(milliseconds: 2800));
   final _aleatorio = Random();
   double _anguloInicial = 0, _anguloFinal = 0;
   bool? _caiuNaDireita; // direita = "Encontre a saída", esquerda = "Desvendar as escrituras"
+  bool _voltouDaProvacao = false; // saiu do minijogo pelo "voltar" sem terminar
 
   double get _angulo =>
       _anguloInicial +
@@ -31,8 +32,14 @@ class _PaginaArmadilhasState extends State<PaginaArmadilhas>
     super.dispose();
   }
 
+  Future<void> _abrirProvacao() => Navigator.of(context).push(MaterialPageRoute(
+        builder: (_) =>
+            _caiuNaDireita! ? const TelaJogoMemoria() : const TelaCacaPalavras(),
+      ));
+
   Future<void> _girar() async {
-    if (_giro.isAnimating) return;
+    // A roleta só pode ser girada uma vez por rodada.
+    if (_giro.isAnimating || _caiuNaDireita != null) return;
     final atual = _angulo % (2 * pi);
     // Evita parar exatamente sobre a divisória.
     final destino = 0.15 + _aleatorio.nextDouble() * (2 * pi - 0.3);
@@ -47,11 +54,8 @@ class _PaginaArmadilhasState extends State<PaginaArmadilhas>
     setState(() => _caiuNaDireita = final_ > 0 && final_ < pi);
     await Future<void>.delayed(const Duration(milliseconds: 900));
     if (!mounted) return;
-    await Navigator.of(context).push(MaterialPageRoute(
-      builder: (_) =>
-          _caiuNaDireita! ? const TelaJogoMemoria() : const TelaCacaPalavras(),
-    ));
-    if (mounted) setState(() => _caiuNaDireita = null);
+    await _abrirProvacao();
+    if (mounted) setState(() => _voltouDaProvacao = true);
   }
 
   Widget _opcao(IconData icone, String texto, bool destaque) => AnimatedOpacity(
@@ -116,10 +120,18 @@ class _PaginaArmadilhasState extends State<PaginaArmadilhas>
             }),
           ),
           const SizedBox(height: 22),
-          BotaoCinza(
-            texto: _giro.isAnimating ? 'Girando…' : 'Girar roleta',
-            onPressed: _giro.isAnimating ? null : _girar,
-          ),
+          if (_voltouDaProvacao)
+            BotaoCinza(texto: 'Voltar à provação', onPressed: _abrirProvacao)
+          else
+            BotaoCinza(
+              texto: _giro.isAnimating
+                  ? 'Girando…'
+                  : _caiuNaDireita != null
+                      ? 'Desafio selecionado'
+                      : 'Girar roleta',
+              // Indisponível durante e depois do giro.
+              onPressed: _giro.isAnimating || _caiuNaDireita != null ? null : _girar,
+            ),
         ],
       ),
     );

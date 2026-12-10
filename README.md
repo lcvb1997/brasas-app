@@ -2,7 +2,7 @@
 
 App **companion** do jogo de tabuleiro Brasas. Cada jogador usa o app no próprio
 aparelho para acompanhar a vida e o dano do seu herói, consultar a habilidade da
-classe e sortear as provações (armadilhas) durante a partida.
+classe e sortear as provações da masmorra durante a partida.
 
 Trabalho feito na disciplina de Arquitetura da informação na Universidade Federal do Ceará, Campus Quixadá.
 
@@ -34,14 +34,14 @@ Equipe do trabalho: Cíntia Alves, Lucas de Castro, Lara Abreu, Luiza Delfino, M
 - **Aba Estado:** foto de perfil circular (recorte da cabeça do herói), vida e dano
   contando de 0 até o valor, e em seguida a habilidade especial e a regra das casas
   especiais aparecendo letra por letra. Essa animação só roda uma vez por herói (não
-  repete ao voltar de uma armadilha).
+  repete ao voltar de uma masmorra).
 - **Vida e dano:** botões − e + embaixo de cada cartão na aba Estado, que mudam o valor
   na hora. Perder vida toca `dano` e, em seguida, o grunhido do herói; ganhar toca `gulp`; chegar a 0
   leva ao game over.
 - **Game over:** quando a vida chega a 0, a tela some para uma tela preta com cinzas
   caindo e “VOCÊ MORREU” em vermelho. O botão *Voltar* aparece após 3 s, libera o
   herói e leva ao início.
-- **Armadilhas:** uma roleta sorteia a provação (*Desvendar as escrituras* ou
+- **Masmorra:** uma roleta sorteia a provação (*Desvendar as escrituras* ou
   *Encontre a saída*). Cada tentativa errada nos minijogos custa 1 ponto de vida, que o
   app desconta sozinho.
 - **Menu ⋮:** trocar de herói e sair do jogo (com confirmação).
@@ -137,9 +137,9 @@ lib/
     selecao_heroi.dart      carrossel de heróis
     selecionando_heroi.dart carregamento (logo se completando)
     game_over.dart          tela "Você morreu"
-    principal.dart          casca do jogo: abas Estado e Armadilhas, menu ⋮, voltar
+    principal.dart          casca do jogo: abas Estado e Masmorra, menu ⋮, voltar
     estado.dart             aba Estado
-    armadilhas.dart         aba Armadilhas (roleta)
+    masmorra.dart           aba Masmorra (roleta)
     caca_palavras.dart      minijogo "Desvendar as escrituras"
     jogo_memoria.dart       minijogo "Encontre a saída"
     resultado.dart          resultado da provação

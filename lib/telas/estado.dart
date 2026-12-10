@@ -53,7 +53,7 @@ class _PaginaEstadoState extends State<PaginaEstado> with TickerProviderStateMix
       if (st == AnimationStatus.completed) _digitandoRegra.forward();
     });
     if (_jogo.introEstadoVista) {
-      // Voltando de uma armadilha: tudo já aparece pronto, sem recontar.
+      // Voltando de uma masmorra: tudo já aparece pronto, sem recontar.
       _contagem.value = 1;
       _digitando.value = 1;
       _digitandoRegra.value = 1;

@@ -2,14 +2,14 @@ import 'package:flutter/material.dart';
 
 import '../estado_jogo.dart';
 import '../widgets/comuns.dart';
-import 'armadilhas.dart';
+import 'masmorra.dart';
 import 'estado.dart';
 import 'selecao_heroi.dart';
 
 enum _Acao { trocarHeroi, sair }
 
 /// Casca do jogo: título, menu (⋮) e navegação inferior com rótulos.
-/// Estado e Armadilhas ficam vivos em abas, então nada se perde ao alternar.
+/// Estado e Masmorra ficam vivos em abas, então nada se perde ao alternar.
 class TelaPrincipal extends StatefulWidget {
   const TelaPrincipal({super.key, this.aba = 0});
 
@@ -54,7 +54,7 @@ class _TelaPrincipalState extends State<TelaPrincipal> {
 
   @override
   Widget build(BuildContext context) {
-    // Voltar nunca fecha o jogo sem avisar: na aba Armadilhas leva ao Estado;
+    // Voltar nunca fecha o jogo sem avisar: na aba Masmorra leva ao Estado;
     // no Estado pede confirmação para sair.
     return PopScope(
       canPop: false,
@@ -76,7 +76,7 @@ class _TelaPrincipalState extends State<TelaPrincipal> {
         centerTitle: true,
         title: _aba == 0
             ? Image.asset('assets/images/logo.png', height: 48)
-            : const Text('Armadilhas',
+            : const Text('Masmorra',
                 style: TextStyle(fontWeight: FontWeight.w800)),
         actions: [
           PopupMenuButton<_Acao>(
@@ -108,7 +108,7 @@ class _TelaPrincipalState extends State<TelaPrincipal> {
       ),
       body: IndexedStack(
         index: _aba,
-        children: const [PaginaEstado(), PaginaArmadilhas()],
+        children: const [PaginaEstado(), PaginaMasmorra()],
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _aba,
@@ -119,7 +119,7 @@ class _TelaPrincipalState extends State<TelaPrincipal> {
               selectedIcon: Icon(Icons.person),
               label: 'Estado'),
           NavigationDestination(
-              icon: Icon(Icons.cyclone), selectedIcon: Icon(Icons.cyclone), label: 'Armadilhas'),
+              icon: Icon(Icons.cyclone), selectedIcon: Icon(Icons.cyclone), label: 'Masmorra'),
         ],
       ),
     );
